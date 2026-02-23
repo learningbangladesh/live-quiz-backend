@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>প্রম্পট ইঞ্জিনিয়ারিং - লাইভ কুইজ</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background-color: #f4f4f9; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); max-width: 500px; margin: auto; }
+        input { width: 85%; padding: 12px; font-size: 16px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 12px 20px; font-size: 16px; cursor: pointer; border: none; border-radius: 5px; margin: 5px; transition: 0.3s; width: 90%; font-weight: bold;}
+        .bkash-btn { background-color: #E2136E; color: white; }
+        .bkash-btn:hover { background-color: #c0105c; }
+    </style>
+</head>
+<body>
+
+    <div id="joinScreen" class="card" style="margin-top: 50px;">
+        <h2>🚀 প্রম্পট ইঞ্জিনিয়ারিং কুইজ</h2>
+        <p>অংশগ্রহণ করতে আপনার তথ্য দিন এবং ১ টাকা ফি প্রদান করুন:</p>
+        
+        <input type="text" id="playerNameInput" placeholder="আপনার নাম..." required>
+        <input type="tel" id="playerPhoneInput" placeholder="ফোন নম্বর (যেমন: 017...)" required>
+        <input type="email" id="playerEmailInput" placeholder="ইমেইল এড্রেস..." required>
+        
+        <button id="payBtn" class="bkash-btn" onclick="startPayment()">১ টাকা পেমেন্ট করে যুক্ত হোন (bKash)</button>
+    </div>
+
+    <script>
+
+<script>
+        // পেমেন্ট করে ফিরে এলে ওয়েটিং রুম দেখানোর ম্যাজিক
+        window.onload = () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('status') === 'paid') {
+                document.getElementById('joinScreen').style.display = 'none';
+                document.getElementById('waitingScreen').style.display = 'block';
+            }
+        };
+
+        const backendUrl = "http://localhost:3000"; 
+        // ... (আপনার আগের startPayment ফাংশনগুলো যেমন ছিল তেমনই থাকবে)
+
+        
+        async function startPayment() {
+            // কনসোলে চেক করার জন্য প্রিন্ট
+            console.log("🚀 বাটন ক্লিক কাজ করেছে!");
+
+            const name = document.getElementById("playerNameInput").value.trim();
+            const phone = document.getElementById("playerPhoneInput").value.trim();
+            const email = document.getElementById("playerEmailInput").value.trim();
+
+            if (!name || !phone || !email) {
+                alert("দয়া করে নাম, ফোন নম্বর এবং ইমেইল সঠিকভাবে পূরণ করুন!");
+                return;
+            }
+
+            const btn = document.getElementById("payBtn");
+            btn.innerText = "বিকাশ পেমেন্ট পেজ লোড হচ্ছে... ⏳";
+            btn.style.opacity = "0.7";
+            btn.disabled = true;
+
+            try {
+                console.log("সার্ভারে রিকোয়েস্ট যাচ্ছে...");
+                const response = await fetch(`${backendUrl}/api/create-payment`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, phone, email })
+                });
+                
+                const result = await response.json();
+                console.log("সার্ভার থেকে উত্তর এসেছে:", result);
+
+                if (result.success && result.bkashURL) {
+                    window.location.href = result.bkashURL;
+                } else {
+                    alert("পেমেন্ট গেটওয়েতে সমস্যা: " + (result.error || "অজানা ত্রুটি"));
+                    resetButton(btn);
+                }
+            } catch (error) {
+                console.error("সার্ভার এরর:", error);
+                alert("সার্ভার কানেকশন এরর! সার্ভার চালু আছে কি না চেক করুন।");
+                resetButton(btn);
+            }
+        }
+
+        function resetButton(btn) {
+            btn.innerText = "১ টাকা পেমেন্ট করে যুক্ত হোন (bKash)";
+            btn.disabled = false;
+            btn.style.opacity = "1";
+        }
+    </script>
+</body>
+</html>
